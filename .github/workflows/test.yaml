@@ -1,0 +1,51 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPASSWORD: postgres
+      PIPENV_NOSPIN: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+          cache: pipenv
+      - run: python -m pip install pipenv
+      - run: pipenv verify
+      - run: pipenv sync --dev
+      - run: pipenv run python -m pip check
+      - run: pipenv run daphne --help
+      - run: pipenv run python -W error::DeprecationWarning manage.py check
+      - run: pipenv run python -W error::DeprecationWarning manage.py makemigrations --check --dry-run
+      - run: pipenv run python -W error::DeprecationWarning manage.py test --noinput
+      - name: Check static file collection
+        run: pipenv run python manage.py collectstatic --noinput
+        env:
+          DJANGO_SETTINGS_MODULE: signup_portal.production_settings
+          DJANGO_SECRET_KEY: ci-only-secret-key-not-for-production
+      - name: Build website image
+        run: docker build --file docker/website.dockerfile --tag signup-portal-website:test .
+      - name: Build static image
+        run: docker build --file docker/static.dockerfile --tag signup-portal-static:test .

@@ -4,11 +4,16 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-django = "~=5.2.2"
-psycopg = "~=3.2.9"
+# Django 6.1 requires PostgreSQL 15+ (compose.yaml uses PostgreSQL 17).
+django = "~=6.1.3"
+psycopg = "~=3.3.9"
+daphne = "~=4.2.3"
 
 [dev-packages]
 pylint = "*"
 pylint-django = "*"
 black = "*"
 isort = "*"
+
+[requires]
+python_version = "3.15"
