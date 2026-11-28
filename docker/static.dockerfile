@@ -1,4 +1,4 @@
-FROM python:3.13 AS static-files-builder
+FROM python:3.15 AS static-files-builder
 
 RUN pip install pipenv
 

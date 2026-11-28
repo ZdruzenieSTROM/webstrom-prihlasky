@@ -1,6 +1,6 @@
-FROM python:3.13
+FROM python:3.15
 
-RUN pip install pipenv daphne
+RUN pip install pipenv
 
 WORKDIR /app
 
