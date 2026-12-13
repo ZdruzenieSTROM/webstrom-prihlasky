@@ -5,8 +5,10 @@
 .gitignore
 .pylintrc
 .isort.cfg
+.env*
+*.env
+/static/
 
 **/__pycache__/*
 
 deployment/
-compose.yaml
