@@ -24,11 +24,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-*do)@1$frk!g()k^ocmp1v(at)_$i$l&!cmut-$vlsgf=m(r=-",
-)
+# The deployment workflow supplies the signing key through the environment.
+SECRET_KEY = environ.get("DJANGO_SECRET_KEY", "django-insecure-strom-local-development-only")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -147,8 +144,8 @@ MESSAGE_TAGS = {
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-        "OPTIONS": {"host": "localhost"},
+        "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
+        "OPTIONS": {"file_path": BASE_DIR / "emails"},
     },
 }
 
